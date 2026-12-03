@@ -40,6 +40,29 @@ import { useDistributions } from '../../hooks/useDistributions'
 import { useProfiles } from '../../hooks/useProfiles'
 import { supabase } from '../../lib/supabase'
 
+// תווית מספר לפלח בעוגה: ממוקמת מעט מחוץ לפלח, בקצה קו-המוביל,
+// מיושרת לצד הנכון (ימין/שמאל) וממורכזת אנכית — כך שהמספר יושב יפה
+// על קצה הקו ולא "קופץ" מעליו/מתחתיו.
+const PIE_RADIAN = Math.PI / 180
+function renderPieValueLabel({ cx, cy, midAngle, outerRadius, value }) {
+  const r = outerRadius + 16
+  const x = cx + r * Math.cos(-midAngle * PIE_RADIAN)
+  const y = cy + r * Math.sin(-midAngle * PIE_RADIAN)
+  return (
+    <text
+      x={x}
+      y={y}
+      fill="#57534e"
+      fontSize={12}
+      fontWeight={700}
+      textAnchor={x >= cx ? 'start' : 'end'}
+      dominantBaseline="central"
+    >
+      {value}
+    </text>
+  )
+}
+
 const localToday = () => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -389,7 +412,8 @@ export default function Dashboard({ onNavigate }) {
                       cx="50%"
                       cy="50%"
                       outerRadius={80}
-                      label={(e) => e.value}
+                      label={renderPieValueLabel}
+                      labelLine={{ stroke: '#d6d3d1' }}
                     >
                       {familiesByCat.map((_, i) => (
                         <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
